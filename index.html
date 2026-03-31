@@ -1,0 +1,668 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+
+.header { margin-bottom: 20px; padding: 1rem 0 0; }
+.header h1 { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.header p { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.tab { font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+.tab.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+
+.pane { display: none; }
+.pane.active { display: block; }
+
+/* Subject cards */
+.subj-card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 12px; overflow: hidden; }
+.subj-header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+.subj-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.subj-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+.subj-meta { display: flex; gap: 6px; align-items: center; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+.b-marks { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.b-month { background: #EEEDFE; color: #534AB7; }
+.b-easy { background: #EAF3DE; color: #3B6D11; }
+.b-medium { background: #FAEEDA; color: #854F0B; }
+.chevron { font-size: 11px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+.chevron.open { transform: rotate(180deg); }
+
+.subj-body { display: none; border-top: 0.5px solid var(--color-border-tertiary); padding: 14px; }
+.subj-body.open { display: block; }
+
+.section-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; color: var(--color-text-secondary); margin-bottom: 8px; margin-top: 14px; }
+.section-label:first-child { margin-top: 0; }
+
+.topic-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.topic-pill { font-size: 12px; background: var(--color-background-secondary); color: var(--color-text-primary); padding: 4px 10px; border-radius: 20px; border: 0.5px solid var(--color-border-tertiary); }
+
+.resource-row { display: flex; gap: 8px; padding: 7px 0; border-bottom: 0.5px solid var(--color-border-tertiary); align-items: flex-start; }
+.resource-row:last-child { border-bottom: none; }
+.res-type { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 20px; flex-shrink: 0; margin-top: 1px; }
+.rt-book { background: #E1F5EE; color: #0F6E56; }
+.rt-video { background: #FAECE7; color: #993C1D; }
+.rt-web { background: #E6F1FB; color: #185FA5; }
+.rt-mcq { background: #FAEEDA; color: #854F0B; }
+.res-text { font-size: 12px; color: var(--color-text-primary); line-height: 1.6; flex: 1; }
+.res-note { font-size: 11px; color: var(--color-text-secondary); }
+
+.how-box { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 13px; color: var(--color-text-primary); line-height: 1.7; }
+.how-box strong { font-weight: 500; }
+
+/* Timeline tab */
+.month-row { display: grid; grid-template-columns: 60px 1fr; gap: 12px; margin-bottom: 14px; align-items: start; }
+.month-num { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+.month-card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 12px 14px; }
+.month-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+.month-subjects { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.month-hours { font-size: 12px; color: var(--color-text-secondary); }
+.month-tip { font-size: 12px; color: var(--color-text-secondary); margin-top: 6px; line-height: 1.5; border-top: 0.5px solid var(--color-border-tertiary); padding-top: 6px; }
+
+/* Weekly tab */
+.week-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.week-card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 12px; }
+.week-day { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; }
+.slot-item { display: flex; gap: 8px; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.slot-item:last-child { border-bottom: none; }
+.slot-t { font-size: 11px; color: var(--color-text-secondary); min-width: 85px; }
+.slot-s { font-size: 12px; color: var(--color-text-primary); }
+</style>
+
+<div class="header">
+  <h1>Complete CSS study plan — based on your actual syllabus</h1>
+  <p>Software Engineer, job 11am–9pm, weekends free. Subjects: CS I&II, Applied Maths, Psychology, Islamic History, Environmental Science, International Law</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('timeline')">10-Month Timeline</div>
+  <div class="tab" onclick="switchTab('compulsory')">Compulsory Subjects</div>
+  <div class="tab" onclick="switchTab('optional')">Optional Subjects</div>
+  <div class="tab" onclick="switchTab('weekly')">Weekly Schedule</div>
+</div>
+
+<!-- TIMELINE TAB -->
+<div class="pane active" id="pane-timeline">
+
+<div class="month-row">
+  <div class="month-num" style="background:#EEEDFE;color:#534AB7">M 1–2</div>
+  <div class="month-card">
+    <div class="month-title">Foundation — English intensive + GS&A + orientation</div>
+    <div class="month-subjects">
+      <span class="badge b-month">English Essay</span>
+      <span class="badge b-month">Precis & Composition</span>
+      <span class="badge b-month">General Science & Ability</span>
+    </div>
+    <div class="month-hours">Weekdays: 5:15–10am (4 hrs) | Weekends: 8–9 hrs/day</div>
+    <div class="month-tip">Start Dawn newspaper from Day 1. English writing practice must begin immediately and never stop. GS&A is your easiest compulsory — finish it in Month 2 while starting English foundations.</div>
+  </div>
+</div>
+
+<div class="month-row">
+  <div class="month-num" style="background:#E1F5EE;color:#0F6E56">M 3–4</div>
+  <div class="month-card">
+    <div class="month-title">Compulsory core — Pakistan Affairs + Islamiyat + Islamic History</div>
+    <div class="month-subjects">
+      <span class="badge b-month">Pakistan Affairs</span>
+      <span class="badge b-month">Islamic Studies</span>
+      <span class="badge b-month">Islamic History & Culture</span>
+    </div>
+    <div class="month-hours">Weekdays: 2 hrs main subject | Weekends: dedicated deep study</div>
+    <div class="month-tip">Islamic Studies and Islamic History overlap heavily — study them together. Pakistan Affairs is the longest compulsory subject — give it the full Month 3. Keep writing 2 essays/week without fail.</div>
+  </div>
+</div>
+
+<div class="month-row">
+  <div class="month-num" style="background:#E1F5EE;color:#0F6E56">M 5–6</div>
+  <div class="month-card">
+    <div class="month-title">Compulsory wrap + Computer Science begins</div>
+    <div class="month-subjects">
+      <span class="badge b-month">Current Affairs</span>
+      <span class="badge b-month">Computer Science Paper I</span>
+    </div>
+    <div class="month-hours">Month 5: Current Affairs revision. Month 6: CS Paper I (Intro, Programming, OOP, Algo)</div>
+    <div class="month-tip">Current Affairs isn't a separate prep — it's built from your daily Dawn reading since Month 1. Month 6 is where your SE degree starts paying off. CS Paper I maps almost exactly to your university courses.</div>
+  </div>
+</div>
+
+<div class="month-row">
+  <div class="month-num" style="background:#FAEEDA;color:#854F0B">M 7–8</div>
+  <div class="month-card">
+    <div class="month-title">All optionals intensive — your advantage phase</div>
+    <div class="month-subjects">
+      <span class="badge b-month">CS Paper II</span>
+      <span class="badge b-month">Applied Mathematics</span>
+      <span class="badge b-month">Psychology</span>
+      <span class="badge b-month">Environmental Science</span>
+      <span class="badge b-month">International Law</span>
+    </div>
+    <div class="month-hours">2 subjects per month. CS+Maths in Month 7. Psych+Env Sci+Int'l Law in Month 8.</div>
+    <div class="month-tip">CS and Applied Maths are your banker papers. Target 140/200 and 55/100 respectively. Psychology and Environmental Science each need only 2–3 weeks — they are genuinely scoring for anyone who studies systematically.</div>
+  </div>
+</div>
+
+<div class="month-row">
+  <div class="month-num" style="background:#FAECE7;color:#993C1D">M 9–10</div>
+  <div class="month-card">
+    <div class="month-title">Full revision + mock exams — no new material</div>
+    <div class="month-subjects">
+      <span class="badge b-month">All 12 subjects revision</span>
+      <span class="badge b-month">Mock papers daily</span>
+      <span class="badge b-month">Viva prep begins</span>
+    </div>
+    <div class="month-hours">Month 9: rotate all subjects 1/day. Month 10: 1 mock paper/day timed.</div>
+    <div class="month-tip">Stop all new reading by Month 9. Update current affairs with the last 3 months of news only. Simulate MCQ collection at 30-minute mark. Score every mock paper and track your trend line.</div>
+  </div>
+</div>
+
+</div>
+
+<!-- COMPULSORY TAB -->
+<div class="pane" id="pane-compulsory">
+
+<!-- English Essay -->
+<div class="subj-card">
+  <div class="subj-header" onclick="toggleCard(this)">
+    <div class="subj-dot" style="background:#534AB7"></div>
+    <span class="subj-title">English Essay</span>
+    <div class="subj-meta">
+      <span class="badge b-marks">100 marks</span>
+      <span class="badge b-month">All 10 months</span>
+      <span class="badge b-medium">Hardest paper</span>
+    </div>
+    <span class="chevron open">▼</span>
+  </div>
+  <div class="subj-body open">
+    <div class="section-label">Syllabus topics to cover</div>
+    <div class="topic-list">
+      <span class="topic-pill">Essay structure & argumentation</span>
+      <span class="topic-pill">Pakistan domestic issues</span>
+      <span class="topic-pill">Science & technology</span>
+      <span class="topic-pill">Social issues</span>
+      <span class="topic-pill">International affairs</span>
+      <span class="topic-pill">Economy & development</span>
+      <span class="topic-pill">Environment & climate</span>
+      <span class="topic-pill">Governance & democracy</span>
+      <span class="topic-pill">Philosophy & ethics</span>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">CSS Essays by Dogar Brothers — study topper essays, learn structure<span class="res-note"> (Most important book)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-web">Web</span><div class="res-text">cssforum.com.pk — download past CSS essays with examiner remarks and high-scoring examples</div></div>
+    <div class="resource-row"><span class="res-type rt-web">Web</span><div class="res-text">Dawn.com editorials — read daily, build argument vocabulary and issue awareness</div></div>
+    <div class="resource-row"><span class="res-type rt-video">Video</span><div class="res-text">YouTube: "CSS Essay Writing" by Roshan Pakistan — free, practical, Urdu-explained</div></div>
+    <div class="section-label">How to study</div>
+    <div class="how-box">Write <strong>2 complete essays per week</strong> from Day 1, every week for 10 months — that's 80+ essays total. Build a framework for 30 common CSS topics (CPEC, Kashmir, climate, democracy, education, terrorism, women rights). Each essay: 1000–1200 words, 5 paragraphs. Intro → 3 arguments → conclusion. Compare every essay you write to a topper version on CSS Forum. FPSC does not want your opinion — they want structured analysis with evidence.</div>
+  </div>
+</div>
+
+<!-- English Precis -->
+<div class="subj-card">
+  <div class="subj-header" onclick="toggleCard(this)">
+    <div class="subj-dot" style="background:#534AB7"></div>
+    <span class="subj-title">English — Precis & Composition</span>
+    <div class="subj-meta">
+      <span class="badge b-marks">100 marks</span>
+      <span class="badge b-month">Months 1–2 focus</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="subj-body">
+    <div class="section-label">Syllabus breakdown by marks</div>
+    <div class="topic-list">
+      <span class="topic-pill">Precis Writing (20 marks)</span>
+      <span class="topic-pill">Reading Comprehension (20 marks)</span>
+      <span class="topic-pill">Grammar & Vocabulary (20 marks)</span>
+      <span class="topic-pill">Sentence Correction (10 marks)</span>
+      <span class="topic-pill">Grouping of Words (10 marks)</span>
+      <span class="topic-pill">Pairs of Words (10 marks)</span>
+      <span class="topic-pill">Translation Urdu→English (10 marks)</span>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">English Grammar in Use — Raymond Murphy (Cambridge) — <span class="res-note">official FPSC recommended book</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Practical English Usage — M. Swan (Oxford) — for grammar rules and common errors</div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Wren & Martin — High School English Grammar — for daily grammar practice</div></div>
+    <div class="resource-row"><span class="res-type rt-mcq">Practice</span><div class="res-text">Barron's 1100 Words You Need to Know — 10 new vocabulary words daily for 10 months</div></div>
+    <div class="resource-row"><span class="res-type rt-web">Web</span><div class="res-text">Dawn.com editorials — 1 precis daily from these passages (real exam standard)</div></div>
+    <div class="section-label">How to study</div>
+    <div class="how-box">Precis: reduce a passage to 1/3 its length, keep all key points, use your own words. Practice 1 precis every morning from Dawn. Grammar: finish Murphy in Month 1. Vocabulary: 10 words daily, use each in a sentence. Pairs of Words: memorise classic CSS pairs — affect/effect, principal/principle, eminent/imminent. Translation: practice Urdu→English using Dawn Urdu edition sentences.</div>
+  </div>
+</div>
+
+<!-- General Science -->
+<div class="subj-card">
+  <div class="subj-header" onclick="toggleCard(this)">
+    <div class="subj-dot" style="background:#1D9E75"></div>
+    <span class="subj-title">General Science & Ability</span>
+    <div class="subj-meta">
+      <span class="badge b-marks">100 marks</span>
+      <span class="badge b-month">Month 1–2</span>
+      <span class="badge b-easy">Easiest for you</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="subj-body">
+    <div class="section-label">Syllabus topics</div>
+    <div class="topic-list">
+      <span class="topic-pill">Physical Sciences — universe, solar system, natural hazards</span>
+      <span class="topic-pill">Biological Sciences — cell, biomolecules, human physiology, diseases</span>
+      <span class="topic-pill">Environmental Science — atmosphere, pollution, global warming</span>
+      <span class="topic-pill">Food Science — balanced diet, food preservation</span>
+      <span class="topic-pill">Information Technology — hardware, networking, AI basics (your strength)</span>
+      <span class="topic-pill">Quantitative Ability — arithmetic, algebra, geometry, ratios</span>
+      <span class="topic-pill">Logical Reasoning — analytical problems, data interpretation</span>
+      <span class="topic-pill">Mental Ability — verbal, numerical, mechanical ability</span>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Asimov's New Guide to Science — Isaac Asimov <span class="res-note">(FPSC recommended)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">General Science & Ability by Dogar Brothers — covers full CSS syllabus, includes MCQs</div></div>
+    <div class="resource-row"><span class="res-type rt-mcq">Practice</span><div class="res-text">30 mental ability MCQs daily — use Dogar's or NTS book. Quantitative section is pure marks for engineers.</div></div>
+    <div class="resource-row"><span class="res-type rt-video">Video</span><div class="res-text">YouTube: CrashCourse Science — Biology, Chemistry, Physics playlists (free, excellent for concepts)</div></div>
+    <div class="section-label">How to study</div>
+    <div class="how-box">Part I (Science, 60 marks): Don't memorise facts — understand concepts. Biology is the weakest area for engineers; give it extra time. IT section (networking, AI) is your guaranteed marks. Part II (Ability, 40 marks): <strong>Pure marks for a software engineer</strong> — do 30 MCQs daily, target 35+/40. Finish this subject by end of Month 2 and just do weekly revision after that.</div>
+  </div>
+</div>
+
+<!-- Current Affairs -->
+<div class="subj-card">
+  <div class="subj-header" onclick="toggleCard(this)">
+    <div class="subj-dot" style="background:#BA7517"></div>
+    <span class="subj-title">Current Affairs</span>
+    <div class="subj-meta">
+      <span class="badge b-marks">100 marks</span>
+      <span class="badge b-month">All 10 months (daily)</span>
+      <span class="badge b-medium">Never-ending prep</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="subj-body">
+    <div class="section-label">Syllabus topics (from your PDF)</div>
+    <div class="topic-list">
+      <span class="topic-pill">Pakistan domestic affairs — political, economic, social (20 marks)</span>
+      <span class="topic-pill">Pakistan external affairs — India, China, Afghanistan, Russia (40 marks)</span>
+      <span class="topic-pill">Pakistan & Muslim World — Iran, Saudi Arabia, Turkey</span>
+      <span class="topic-pill">Pakistan & USA relations</span>
+      <span class="topic-pill">Regional orgs — UN, SAARC, ECO, OIC, WTO</span>
+      <span class="topic-pill">Global Issues — terrorism, nuclear, climate, trade (40 marks)</span>
+      <span class="topic-pill">Kashmir issue & Palestine issue</span>
+      <span class="topic-pill">Global energy politics</span>
+      <span class="topic-pill">MDGs & SDGs</span>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Jahangir's World Times — monthly magazine, essential, covers FPSC topics exactly</div></div>
+    <div class="resource-row"><span class="res-type rt-web">Web</span><div class="res-text">Dawn.com — read daily, especially editorial, opinion, and world pages</div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Pakistan Foreign Policy 1947–2005 — Abdul Sattar <span class="res-note">(FPSC recommended)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">International Relations — Joshua Goldstein <span class="res-note">(FPSC recommended, for global issues)</span></div></div>
+    <div class="section-label">How to study</div>
+    <div class="how-box">This is the most dynamic subject — you can't cram it. Read Dawn every morning (your 8:30–10am slot). Make weekly 1-page summary notes every Saturday. Buy Jahangir's every month. By exam time you'll have 10 months of notes — no one else will match your depth. For the exam: write answers with dates, names of agreements, and specific examples. Vague answers score very low in Current Affairs.</div>
+  </div>
+</div>
+
+<!-- Pakistan Affairs -->
+<div class="subj-card">
+  <div class="subj-header" onclick="toggleCard(this)">
+    <div class="subj-dot" style="background:#BA7517"></div>
+    <span class="subj-title">Pakistan Affairs</span>
+    <div class="subj-meta">
+      <span class="badge b-marks">100 marks</span>
+      <span class="badge b-month">Month 3</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="subj-body">
+    <div class="section-label">Syllabus topics (from your PDF — 28 topics)</div>
+    <div class="topic-list">
+      <span class="topic-pill">Ideology of Pakistan</span>
+      <span class="topic-pill">Muslim Reform Movements</span>
+      <span class="topic-pill">Land & people of Pakistan</span>
+      <span class="topic-pill">Nuclear program & security</span>
+      <span class="topic-pill">Civil-Military relations</span>
+      <span class="topic-pill">Economic challenges</span>
+      <span class="topic-pill">Non-traditional security threats</span>
+      <span class="topic-pill">Political evolution since 1971</span>
+      <span class="topic-pill">War on terror & post-9/11 foreign policy</span>
+      <span class="topic-pill">Democratic evolution in Pakistan</span>
+      <span class="topic-pill">Hydro politics & water issues</span>
+      <span class="topic-pill">Energy problems</span>
+      <span class="topic-pill">Kashmir issue</span>
+      <span class="topic-pill">Afghanistan war impact</span>
+      <span class="topic-pill">Proxy wars & external elements</span>
+      <span class="topic-pill">Recent economic survey & budgets</span>
+      <span class="topic-pill">Constitutional debates & legal cases</span>
+      <span class="topic-pill">Social problems — poverty, education, health</span>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Pakistan Affairs — Ikram Rabbani — most comprehensive single book for CSS</div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Making Sense of Pakistan — Farzana Shaikh <span class="res-note">(FPSC recommended)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-web">Web</span><div class="res-text">cssforum.com.pk — download chapter-wise notes made by CSS toppers, free</div></div>
+    <div class="resource-row"><span class="res-type rt-video">Video</span><div class="res-text">YouTube: "Pakistan Studies CSS" lectures by Sir Syed Kazim Ali — very popular, free</div></div>
+    <div class="section-label">How to study</div>
+    <div class="how-box">Divide into 4 blocks: (1) Pre-partition history & ideology, (2) Constitutional history, (3) Foreign policy & security, (4) Current economic & social challenges. One block per week in Month 3. Don't memorise facts — build analytical narratives. FPSC asks questions like "critically analyse civil-military relations" — you need arguments, not dates.</div>
+  </div>
+</div>
+
+<!-- Islamic Studies -->
+<div class="subj-card">
+  <div class="subj-header" onclick="toggleCard(this)">
+    <div class="subj-dot" style="background:#D85A30"></div>
+    <span class="subj-title">Islamic Studies</span>
+    <div class="subj-meta">
+      <span class="badge b-marks">100 marks</span>
+      <span class="badge b-month">Month 4</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="subj-body">
+    <div class="section-label">Key syllabus areas</div>
+    <div class="topic-list">
+      <span class="topic-pill">Concept & importance of Islam</span>
+      <span class="topic-pill">Quran — themes, guidance</span>
+      <span class="topic-pill">Hadith — importance & compilation</span>
+      <span class="topic-pill">Seerat-un-Nabi</span>
+      <span class="topic-pill">Pillars of Islam & Iman</span>
+      <span class="topic-pill">Islamic social system</span>
+      <span class="topic-pill">Islamic economic system</span>
+      <span class="topic-pill">Islamic political system</span>
+      <span class="topic-pill">Islam & modern challenges</span>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Islamic Studies for CSS by Dogar Brothers — covers full syllabus in CSS format</div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Introduction to Islam — Dr. Hamidullah — excellent conceptual coverage</div></div>
+    <div class="resource-row"><span class="res-type rt-web">Web</span><div class="res-text">cssforum.com.pk — past papers + model answers for Islamiyat (highly predictable questions)</div></div>
+    <div class="section-label">How to study</div>
+    <div class="how-box">CSS Islamiyat rewards analytical answers, not rote quotations. Study the social, economic, and political systems of Islam — these appear most frequently. Key tip: always link Islamic principles to contemporary Pakistani issues. This subject overlaps heavily with Islamic History (Group IV) — study them back to back in Months 3–4 to save time.</div>
+  </div>
+</div>
+
+</div>
+
+<!-- OPTIONAL TAB -->
+<div class="pane" id="pane-optional">
+
+<!-- Computer Science -->
+<div class="subj-card">
+  <div class="subj-header" onclick="toggleCard(this)">
+    <div class="subj-dot" style="background:#534AB7"></div>
+    <span class="subj-title">Computer Science I & II</span>
+    <div class="subj-meta">
+      <span class="badge b-marks">200 marks</span>
+      <span class="badge b-month">Months 6–7</span>
+      <span class="badge b-easy">Your banker paper</span>
+    </div>
+    <span class="chevron open">▼</span>
+  </div>
+  <div class="subj-body open">
+    <div class="section-label">Paper I topics (100 marks)</div>
+    <div class="topic-list">
+      <span class="topic-pill">Intro to Computing & IT</span>
+      <span class="topic-pill">Programming Fundamentals</span>
+      <span class="topic-pill">OOP — classes, inheritance, polymorphism, STL</span>
+      <span class="topic-pill">Algorithms & Data Structures</span>
+      <span class="topic-pill">Searching & Sorting algorithms</span>
+      <span class="topic-pill">Trees, Graphs, Hash Tables</span>
+      <span class="topic-pill">Software Engineering — SDLC, Agile, testing</span>
+      <span class="topic-pill">Compiler Construction — lexical, syntax, semantic analysis</span>
+    </div>
+    <div class="section-label">Paper II topics (100 marks)</div>
+    <div class="topic-list">
+      <span class="topic-pill">Computer Organisation & Architecture — CISC vs RISC, cache, memory</span>
+      <span class="topic-pill">Computer Networks — OSI, TCP/IP, HTTP, DNS, routing</span>
+      <span class="topic-pill">Operating Systems — process management, deadlocks, memory mgmt</span>
+      <span class="topic-pill">Database Systems — SQL, ER model, normalization, transactions</span>
+      <span class="topic-pill">Digital Image Processing — histograms, filters, segmentation</span>
+      <span class="topic-pill">Web Engineering — HTML, CSS, JS, PHP, REST APIs</span>
+    </div>
+    <div class="section-label">Resources — from your official FPSC syllabus</div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Operating System Concepts — Silberschatz, Galvin & Gagne <span class="res-note">(FPSC listed)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Computer Organization & Architecture — William Stallings <span class="res-note">(FPSC listed)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Software Engineering — Ian Sommerville <span class="res-note">(FPSC listed)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Computer Networking: Top-Down — Kurose & Ross <span class="res-note">(FPSC listed)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Fundamentals of Database Systems — Elmasri & Navathe <span class="res-note">(FPSC listed)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Digital Image Processing — Gonzalez & Woods <span class="res-note">(FPSC listed, focus on concepts only)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-video">Video</span><div class="res-text">YouTube: CS50 Harvard (free) — best conceptual coverage of CS fundamentals in English</div></div>
+    <div class="resource-row"><span class="res-type rt-web">Web</span><div class="res-text">cssforum.com.pk/css-optional-subjects/computer-science — past papers 2010–2024, study how toppers write answers</div></div>
+    <div class="section-label">How to study — critical for CSS CS</div>
+    <div class="how-box"><strong>CSS CS is an essay exam, not a coding exam.</strong> You write conceptual prose answers, not code. Example: instead of writing a bubble sort function, write "Bubble sort is a comparison-based algorithm with O(n²) time complexity, suitable for small datasets. It works by repeatedly swapping adjacent elements..." Practice converting your technical knowledge into 200–300 word essay-style answers. Study past CSS CS papers — the question formats repeat every 2–3 years. Target 140+/200.</div>
+  </div>
+</div>
+
+<!-- Applied Mathematics -->
+<div class="subj-card">
+  <div class="subj-header" onclick="toggleCard(this)">
+    <div class="subj-dot" style="background:#1D9E75"></div>
+    <span class="subj-title">Applied Mathematics</span>
+    <div class="subj-meta">
+      <span class="badge b-marks">100 marks</span>
+      <span class="badge b-month">Month 7</span>
+      <span class="badge b-easy">Strong for engineers</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="subj-body">
+    <div class="section-label">Syllabus topics with weightage</div>
+    <div class="topic-list">
+      <span class="topic-pill">Vector Calculus — gradient, divergence, curl, Green's/Stokes' theorems (10%)</span>
+      <span class="topic-pill">Statics — forces, equilibrium, centre of mass (10%)</span>
+      <span class="topic-pill">Dynamics — SHM, energy principles, orbital motion (10%)</span>
+      <span class="topic-pill">Ordinary Differential Equations — 1st & 2nd order, Bernoulli, Bessel (20%)</span>
+      <span class="topic-pill">Fourier Series & PDEs — wave, heat, Laplace equations (20%)</span>
+      <span class="topic-pill">Numerical Methods — Newton-Raphson, Runge-Kutta, Simpson's rule (30%)</span>
+    </div>
+    <div class="section-label">Resources — from your FPSC syllabus</div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Advanced Engineering Mathematics — Erwin Kreyszig <span class="res-note">(FPSC listed — covers everything)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Differential Equations with BVP — Zill & Cullen <span class="res-note">(FPSC listed)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-note">Numerical Analysis — R.L. Burden & J.D. Faires <span class="res-note">(FPSC listed — 30% of paper)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-video">Video</span><div class="res-text">YouTube: Professor Leonard — ODEs & Calculus (free, university-level, exceptional clarity)</div></div>
+    <div class="section-label">How to study</div>
+    <div class="how-box">Numerical Methods (30%) is your highest-value area — master Newton-Raphson, Runge-Kutta, and Simpson's rule first. ODEs (20%) and Fourier/PDEs (20%) together are 40% of the paper — these are your engineering maths topics. Statics and Dynamics (20%) may be new for CS engineers — use Kreyszig for these. Write all solutions step-by-step showing working — partial marks are given generously in maths papers.</div>
+  </div>
+</div>
+
+<!-- Psychology -->
+<div class="subj-card">
+  <div class="subj-header" onclick="toggleCard(this)">
+    <div class="subj-dot" style="background:#BA7517"></div>
+    <span class="subj-title">Psychology</span>
+    <div class="subj-meta">
+      <span class="badge b-marks">100 marks</span>
+      <span class="badge b-month">Month 8</span>
+      <span class="badge b-easy">High scoring, no background needed</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="subj-body">
+    <div class="section-label">Syllabus topics (14 chapters from your PDF)</div>
+    <div class="topic-list">
+      <span class="topic-pill">Nature & scope of psychology</span>
+      <span class="topic-pill">Biological basis of behaviour</span>
+      <span class="topic-pill">Sensation & perception</span>
+      <span class="topic-pill">Learning & memory</span>
+      <span class="topic-pill">Motivation & emotion</span>
+      <span class="topic-pill">Psychological assessment</span>
+      <span class="topic-pill">Personality theories</span>
+      <span class="topic-pill">Intelligence — IQ, EQ, theories</span>
+      <span class="topic-pill">Social influence & group dynamics</span>
+      <span class="topic-pill">Developmental psychology — childhood to old age</span>
+      <span class="topic-pill">Abnormal & clinical psychology</span>
+      <span class="topic-pill">Organisational/Industrial psychology</span>
+      <span class="topic-pill">Health psychology</span>
+      <span class="topic-pill">Forensic psychology</span>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Introduction to Psychology — Atkinson & Hilgard's (Fredrickson) <span class="res-note">(FPSC listed, most comprehensive)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Psychology — David Myers <span class="res-note">(FPSC listed — easier to read than Atkinson, good for beginners)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-video">Video</span><div class="res-text">YouTube: CrashCourse Psychology — 40 free episodes, covers the entire syllabus visually</div></div>
+    <div class="resource-row"><span class="res-type rt-web">Web</span><div class="res-text">cssforum.com.pk — CSS Psychology past papers 2010–2024, questions repeat heavily</div></div>
+    <div class="section-label">How to study</div>
+    <div class="how-box">Psychology is the most scoring optional for non-specialists. Start with CrashCourse videos (2 weeks) for concepts, then read Myers chapter by chapter. Focus especially on: Learning (classical/operant conditioning), Memory, Personality theories (Freud, Erikson, Maslow), Abnormal psychology disorders, and Organisational psychology — these 5 areas account for 60%+ of CSS questions. Study past papers from 2015 onwards — questions repeat almost every 3 years.</div>
+  </div>
+</div>
+
+<!-- Environmental Science -->
+<div class="subj-card">
+  <div class="subj-header" onclick="toggleCard(this)">
+    <div class="subj-dot" style="background:#1D9E75"></div>
+    <span class="subj-title">Environmental Science</span>
+    <div class="subj-meta">
+      <span class="badge b-marks">100 marks</span>
+      <span class="badge b-month">Month 8</span>
+      <span class="badge b-easy">Overlaps GS&A</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="subj-body">
+    <div class="section-label">Syllabus topics (8 units from your PDF)</div>
+    <div class="topic-list">
+      <span class="topic-pill">History of environmental thought — Rio, UNCED, MDGs</span>
+      <span class="topic-pill">Sustainable development — population, poverty, biodiversity</span>
+      <span class="topic-pill">Interdisciplinary nature of env. science</span>
+      <span class="topic-pill">Environmental pollution — air, water, soil, noise</span>
+      <span class="topic-pill">Climate change — drivers, adaptation, mitigation, CDM, REDD+</span>
+      <span class="topic-pill">Environmental governance — Pakistan's EPA, NEP 2005</span>
+      <span class="topic-pill">Global initiatives — CBD, CITES, UNFCCC, Kyoto, Montreal Protocol</span>
+      <span class="topic-pill">Environmental assessment — EIA, GIS, ISO 14000</span>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Environmental Science: Earth as a Living Planet — Botkin & Keller <span class="res-note">(FPSC listed)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-web">Web</span><div class="res-text">www.unep.org — UN Environment Programme official site for treaty summaries</div></div>
+    <div class="resource-row"><span class="res-type rt-web">Web</span><div class="res-text">www.environment.gov.pk — Pakistan's environmental policies <span class="res-note">(FPSC listed source)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-video">Video</span><div class="res-text">YouTube: CrashCourse Ecology — free, covers pollution, climate change, biodiversity</div></div>
+    <div class="section-label">How to study</div>
+    <div class="how-box">About 40% of this syllabus is already covered in your GS&A prep (pollution, climate change, greenhouse effect). Focus your new effort on: international environmental agreements (FPSC loves asking about these), Pakistan-specific environmental laws (NEP 2005, EPA 1997), and climate change adaptation — these are the unique areas. 3 weeks is sufficient if your GS&A was thorough.</div>
+  </div>
+</div>
+
+<!-- International Law -->
+<div class="subj-card">
+  <div class="subj-header" onclick="toggleCard(this)">
+    <div class="subj-dot" style="background:#D85A30"></div>
+    <span class="subj-title">International Law</span>
+    <div class="subj-meta">
+      <span class="badge b-marks">100 marks</span>
+      <span class="badge b-month">Month 8</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="subj-body">
+    <div class="section-label">Syllabus topics (17 units from your PDF)</div>
+    <div class="topic-list">
+      <span class="topic-pill">Nature, origin & basis of international law</span>
+      <span class="topic-pill">Sources — Article 38 ICJ, treaties, custom</span>
+      <span class="topic-pill">Statehood & recognition</span>
+      <span class="topic-pill">Vienna Convention on Law of Treaties</span>
+      <span class="topic-pill">Settlement of disputes — ICJ, arbitration, mediation</span>
+      <span class="topic-pill">International Humanitarian Law — Geneva Conventions, POWs</span>
+      <span class="topic-pill">Use of force — UN Charter, self-defence</span>
+      <span class="topic-pill">International institutions — UN, Security Council</span>
+      <span class="topic-pill">State territorial sovereignty</span>
+      <span class="topic-pill">State responsibility & jurisdiction</span>
+      <span class="topic-pill">Diplomatic immunity</span>
+      <span class="topic-pill">Law of war & neutrality</span>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">International Law — Malcolm N. Shaw <span class="res-note">(FPSC listed — use concise/student edition)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Introduction to International Law — J.G. Starke <span class="res-note">(FPSC listed — easier to read than Shaw)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-web">Web</span><div class="res-text">cssforum.com.pk — past CSS International Law papers, overlaps heavily with Current Affairs questions</div></div>
+    <div class="section-label">How to study</div>
+    <div class="how-box">Read Starke first (easier, faster) then supplement with Shaw for important chapters. Focus areas: ICJ jurisdiction & dispute settlement, use of force & self-defence (Article 51 UN Charter), diplomatic immunity, and international humanitarian law. This subject overlaps naturally with Current Affairs (Kashmir, Palestine, Ukraine, Gaza) — making analytical connections between IL principles and current events scores very highly in answers.</div>
+  </div>
+</div>
+
+<!-- Islamic History -->
+<div class="subj-card">
+  <div class="subj-header" onclick="toggleCard(this)">
+    <div class="subj-dot" style="background:#D85A30"></div>
+    <span class="subj-title">Islamic History & Culture</span>
+    <div class="subj-meta">
+      <span class="badge b-marks">100 marks</span>
+      <span class="badge b-month">Month 4 (with Islamiyat)</span>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="subj-body">
+    <div class="section-label">Syllabus topics (Part I & II from your PDF)</div>
+    <div class="topic-list">
+      <span class="topic-pill">Pre-Islamic Near East — political, social, religious conditions</span>
+      <span class="topic-pill">The Prophetic Age (570–632) — biography, mission, leadership</span>
+      <span class="topic-pill">The Pious Caliphate (632–660) — all 4 caliphs</span>
+      <span class="topic-pill">Political system of Islam — caliphate, Shura, sovereignty</span>
+      <span class="topic-pill">Institutional development of Muslim civilization</span>
+      <span class="topic-pill">The Umayyads (660–749) — statecraft, Arabic literature</span>
+      <span class="topic-pill">The Abbasids (749–1258) — science, philosophy, culture</span>
+      <span class="topic-pill">Muslim Spain (711–1492)</span>
+      <span class="topic-pill">The Crusades — encounters and impact</span>
+      <span class="topic-pill">The Ottoman Empire (1299–1923)</span>
+      <span class="topic-pill">Sufism — origin, contribution, relationship with state</span>
+      <span class="topic-pill">Islam & modernity in contemporary world</span>
+    </div>
+    <div class="section-label">Resources</div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">Discovering Islam — Akbar Ahmad <span class="res-note">(FPSC listed — readable, analytical)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-book">Book</span><div class="res-text">A History of Medieval Islam — J.J. Saunders <span class="res-note">(FPSC listed — covers Abbasids, Crusades, Ottomans)</span></div></div>
+    <div class="resource-row"><span class="res-type rt-video">Video</span><div class="res-text">YouTube: "Islamic History" by Dr. Yasir Qadhi — free, exceptional, covers all major dynasties</div></div>
+    <div class="resource-row"><span class="res-type rt-web">Web</span><div class="res-text">cssforum.com.pk — Islamic History past papers, questions are very predictable and repeat</div></div>
+    <div class="section-label">How to study</div>
+    <div class="how-box">Study chronologically — Prophet → Pious Caliphate → Umayyads → Abbasids → Spain → Ottomans. Focus on contributions to civilization (science, law, culture) not just battles and dates. Dr. Yasir Qadhi's YouTube series is exceptional and covers 80% of your syllabus. Heavily overlaps with Islamiyat — study them together in Month 4 to save time. Questions repeat significantly: Abbasid science, Ottoman administration, Sufism, and Islamic political system appear almost every year.</div>
+  </div>
+</div>
+
+</div>
+
+<!-- WEEKLY TAB -->
+<div class="pane" id="pane-weekly">
+<div style="background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--color-text-primary);line-height:1.6">
+  Based on your job hours (11am–9pm). Free time: <strong>5am–10:30am</strong> on weekdays, <strong>full day</strong> on weekends. This schedule adapts the subject based on which phase you're in.
+</div>
+<div class="week-grid">
+  <div class="week-card">
+    <div class="week-day">Monday – Friday</div>
+    <div class="slot-item"><span class="slot-t">5:00–5:15am</span><span class="slot-s">Wake up, Fajr</span></div>
+    <div class="slot-item"><span class="slot-t">5:15–6:30am</span><span class="slot-s">English: precis (Mon/Wed/Fri) or essay outline (Tue/Thu)</span></div>
+    <div class="slot-item"><span class="slot-t">6:30–8:30am</span><span class="slot-s">Main subject of the month (your core study block)</span></div>
+    <div class="slot-item"><span class="slot-t">8:30–10:00am</span><span class="slot-s">Dawn newspaper + current affairs notes</span></div>
+    <div class="slot-item"><span class="slot-t">10:00–10:45am</span><span class="slot-s">Get ready — listen to CSS podcast/YouTube on commute</span></div>
+    <div class="slot-item"><span class="slot-t">11am–9pm</span><span class="slot-s">Job (lunch break: quick review of morning notes)</span></div>
+    <div class="slot-item"><span class="slot-t">9:30–10:45pm</span><span class="slot-s">Light review: vocabulary, flashcards, re-read notes only</span></div>
+    <div class="slot-item"><span class="slot-t">11:00pm</span><span class="slot-s">Sleep — mandatory</span></div>
+  </div>
+  <div class="week-card">
+    <div class="week-day">Saturday — Power Day</div>
+    <div class="slot-item"><span class="slot-t">5:30–8:00am</span><span class="slot-s">Full timed essay (2.5 hrs, simulate exam)</span></div>
+    <div class="slot-item"><span class="slot-t">8:30–11:00am</span><span class="slot-s">Subject 1 — deep study + new chapter</span></div>
+    <div class="slot-item"><span class="slot-t">12:00–2:00pm</span><span class="slot-s">Subject 2 — second subject of the week</span></div>
+    <div class="slot-item"><span class="slot-t">3:00–5:30pm</span><span class="slot-s">Past papers — 1 full paper timed</span></div>
+    <div class="slot-item"><span class="slot-t">6:00–7:30pm</span><span class="slot-s">Current affairs weekly review — compile 5-day notes</span></div>
+    <div class="slot-item"><span class="slot-t">8:00–9:00pm</span><span class="slot-s">Vocabulary + light reading, wind down</span></div>
+  </div>
+  <div class="week-card">
+    <div class="week-day">Sunday — Revision Day</div>
+    <div class="slot-item"><span class="slot-t">6:00–8:30am</span><span class="slot-s">Revise entire week's material from notes</span></div>
+    <div class="slot-item"><span class="slot-t">9:00–11:00am</span><span class="slot-s">MCQ session — 30 min timed per subject</span></div>
+    <div class="slot-item"><span class="slot-t">12:00–2:00pm</span><span class="slot-s">Review Saturday's essay vs topper essay on CSS Forum</span></div>
+    <div class="slot-item"><span class="slot-t">2:00pm+</span><span class="slot-s">Full rest — family, sleep, no CSS</span></div>
+  </div>
+  <div class="week-card">
+    <div class="week-day">Weekly targets</div>
+    <div class="slot-item"><span class="slot-t">Essays</span><span class="slot-s">2 complete essays written and reviewed</span></div>
+    <div class="slot-item"><span class="slot-t">Precis</span><span class="slot-s">5 precis from Dawn editorials</span></div>
+    <div class="slot-item"><span class="slot-t">Vocab</span><span class="slot-s">70 new words (10/day)</span></div>
+    <div class="slot-item"><span class="slot-t">Current affairs</span><span class="slot-s">1 weekly summary page compiled</span></div>
+    <div class="slot-item"><span class="slot-t">Past paper</span><span class="slot-s">1 full timed past paper attempted + scored</span></div>
+    <div class="slot-item"><span class="slot-t">Study hours</span><span class="slot-s">~38 hrs total (4/day weekday + 8.5 each weekend day)</span></div>
+  </div>
+</div>
+</div>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('pane-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+function toggleCard(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.chevron');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chevron.classList.toggle('open', !isOpen);
+}
+</script>
